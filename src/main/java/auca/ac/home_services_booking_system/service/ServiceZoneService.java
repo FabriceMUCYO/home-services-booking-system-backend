@@ -18,6 +18,15 @@ public class ServiceZoneService {
 
     public String saveServiceZone(ServiceZone serviceZone) {
 
+        Optional<ServiceZone> existingZone =
+                serviceZoneRepository.findByZoneNumber(
+                        serviceZone.getZoneNumber());
+
+        if (existingZone.isPresent()) {
+
+            return "The service zone with that zone number already exists";
+        }
+
         serviceZoneRepository.save(serviceZone);
 
         return "Service zone saved successfully";
@@ -35,9 +44,20 @@ public class ServiceZoneService {
 
     public String updateServiceZone(UUID id, ServiceZone serviceZone) {
 
-        Optional<ServiceZone> existingZone = serviceZoneRepository.findById(id);
+        Optional<ServiceZone> existingZone =
+                serviceZoneRepository.findById(id);
 
         if (existingZone.isPresent()) {
+
+            Optional<ServiceZone> zoneWithSameNumber =
+                    serviceZoneRepository.findByZoneNumber(
+                            serviceZone.getZoneNumber());
+
+            if (zoneWithSameNumber.isPresent()
+                    && !zoneWithSameNumber.get().getId().equals(id)) {
+
+                return "The service zone with that zone number already exists";
+            }
 
             ServiceZone updatedZone = existingZone.get();
 
@@ -56,7 +76,8 @@ public class ServiceZoneService {
 
     public String deleteServiceZone(UUID id) {
 
-        Optional<ServiceZone> existingZone = serviceZoneRepository.findById(id);
+        Optional<ServiceZone> existingZone =
+                serviceZoneRepository.findById(id);
 
         if (existingZone.isPresent()) {
 
